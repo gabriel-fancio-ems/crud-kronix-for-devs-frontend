@@ -92,6 +92,7 @@ Os endpoints `/api/medication` recebem `name`, `activeIngredient`, `price`,
 `quantityInStock` e `expirationDate` no POST e no PUT. O frontend adapta esses
 campos do formulário para o contrato da API e mapeia a resposta (`stockQuantity`,
 entre os demais campos) para a tabela. A data de validade pode ficar vazia.
+Quando informada, deve ser hoje ou uma data futura.
 Quando uma resposta não incluir `id`, as ações de edição e exclusão ficam
 indisponíveis para aquele registro.
 

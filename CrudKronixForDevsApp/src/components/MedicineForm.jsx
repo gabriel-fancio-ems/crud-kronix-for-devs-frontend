@@ -2,7 +2,17 @@ import { Plus } from 'lucide-react';
 
 // Formulário controlado: todos os valores vêm da página de Medicamentos e
 // cada alteração ou envio é comunicado de volta por callbacks.
-function MedicineForm({ form, editing, saving, error, notice, onFieldChange, onSubmit, onCancel }) {
+function MedicineForm({
+  form,
+  editing,
+  saving,
+  error,
+  notice,
+  minExpirationDate,
+  onFieldChange,
+  onSubmit,
+  onCancel,
+}) {
   return (
     <section className="card form-card">
       <div className="section-heading">
@@ -62,6 +72,7 @@ function MedicineForm({ form, editing, saving, error, notice, onFieldChange, onS
             <input
               name="dataValidade"
               type="date"
+              min={minExpirationDate}
               value={form.dataValidade}
               onChange={onFieldChange}
             />

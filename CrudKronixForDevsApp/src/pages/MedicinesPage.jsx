@@ -28,6 +28,14 @@ async function requestMedicines(token) {
   return result;
 }
 
+function getTodayDateInputValue() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 // Controla a tela de medicamentos: dados da API, formulário, filtro, ordenação
 // e operações de criação, atualização e remoção.
 function MedicinesPage({ token }) {
@@ -128,9 +136,13 @@ function MedicinesPage({ token }) {
   // campos numéricos e transforma validade vazia em `null` antes da request.
   async function handleSubmit(event) {
     event.preventDefault();
-    setSaving(true);
     setError('');
     setNotice('');
+    if (form.dataValidade && form.dataValidade < getTodayDateInputValue()) {
+      setError('A data de validade não pode ser anterior à data de hoje.');
+      return;
+    }
+    setSaving(true);
     const payload = {
       ...form,
       preco: Number(form.preco),
@@ -200,6 +212,7 @@ function MedicinesPage({ token }) {
         saving={saving}
         error={error}
         notice={notice}
+        minExpirationDate={getTodayDateInputValue()}
         onFieldChange={updateField}
         onSubmit={handleSubmit}
         onCancel={resetForm}
