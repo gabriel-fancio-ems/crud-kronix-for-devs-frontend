@@ -1,13 +1,11 @@
-import { Pill } from 'lucide-react'
+import { Pill } from 'lucide-react';
 
-const menuItems = [
-  { id: 'medicamentos', label: 'Medicamentos', icon: Pill },
-]
+const menuItems = [{ id: 'medicamentos', label: 'Medicamentos', icon: Pill }];
 
 // Renderiza a navegação lateral. O estado de página e as ações pertencem ao
 // componente pai; este componente apenas apresenta os itens e encaminha cliques.
 function Sidebar({ activePage, userEmail, userName, onNavigate, onLogout }) {
-  const displayName = userName || userEmail
+  const displayName = userName || userEmail;
 
   return (
     <aside className="sidebar">
@@ -40,7 +38,7 @@ function Sidebar({ activePage, userEmail, userName, onNavigate, onLogout }) {
         </div>
       </div>
     </aside>
-  )
+  );
 }
 
-export default Sidebar
+export default Sidebar;

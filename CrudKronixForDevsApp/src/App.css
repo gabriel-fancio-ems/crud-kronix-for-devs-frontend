@@ -74,7 +74,9 @@
   font-size: 13px;
   font-weight: 550;
   cursor: pointer;
-  transition: background 150ms ease, color 150ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .nav-item:hover {
@@ -259,7 +261,9 @@
   box-sizing: border-box;
   font: inherit;
   font-size: 13px;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .field input:focus,
@@ -288,7 +292,9 @@
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
 }
 
 .button:disabled {

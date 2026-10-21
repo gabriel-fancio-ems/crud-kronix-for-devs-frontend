@@ -1,17 +1,8 @@
-import { Plus } from 'lucide-react'
+import { Plus } from 'lucide-react';
 
 // Formulário controlado: todos os valores vêm da página de Medicamentos e
 // cada alteração ou envio é comunicado de volta por callbacks.
-function MedicineForm({
-  form,
-  editing,
-  saving,
-  error,
-  notice,
-  onFieldChange,
-  onSubmit,
-  onCancel,
-}) {
+function MedicineForm({ form, editing, saving, error, notice, onFieldChange, onSubmit, onCancel }) {
   return (
     <section className="card form-card">
       <div className="section-heading">
@@ -29,12 +20,7 @@ function MedicineForm({
         <div className="form-grid">
           <label className="field">
             <span>Nome</span>
-            <input
-              name="nome"
-              value={form.nome}
-              onChange={onFieldChange}
-              required
-            />
+            <input name="nome" value={form.nome} onChange={onFieldChange} required />
           </label>
           <label className="field">
             <span>Princípio ativo</span>
@@ -70,7 +56,9 @@ function MedicineForm({
             />
           </label>
           <label className="field">
-            <span>Data de validade <small>(opcional)</small></span>
+            <span>
+              Data de validade <small>(opcional)</small>
+            </span>
             <input
               name="dataValidade"
               type="date"
@@ -84,16 +72,12 @@ function MedicineForm({
         <div className="form-actions">
           <button className="button button-primary" disabled={saving}>
             <Plus size={18} aria-hidden="true" />
-            {saving
-              ? 'Salvando...'
-              : editing
-                ? 'Salvar alterações'
-                : 'Cadastrar medicamento'}
+            {saving ? 'Salvando...' : editing ? 'Salvar alterações' : 'Cadastrar medicamento'}
           </button>
         </div>
       </form>
     </section>
-  )
+  );
 }
 
-export default MedicineForm
+export default MedicineForm;

@@ -1,5 +1,5 @@
-import { Search } from 'lucide-react'
-import { formatDate } from '../utils/formatDate'
+import { Search } from 'lucide-react';
+import { formatDate } from '../utils/formatDate';
 
 const columns = [
   ['nome', 'Medicamento'],
@@ -7,7 +7,7 @@ const columns = [
   ['preco', 'Preço'],
   ['quantidadeEstoque', 'Estoque'],
   ['dataValidade', 'Validade'],
-]
+];
 
 // Apresenta a lista recebida da página. Busca, ordenação e ações são delegadas
 // ao componente pai para manter a tabela focada somente na apresentação.
@@ -53,13 +53,7 @@ function MedicineTable({
                     aria-label={`Ordenar por ${label}`}
                   >
                     {label}
-                    <span>
-                      {sort.key === key
-                        ? sort.direction === 'asc'
-                          ? '↑'
-                          : '↓'
-                        : '↕'}
-                    </span>
+                    <span>{sort.key === key ? (sort.direction === 'asc' ? '↑' : '↓') : '↕'}</span>
                   </button>
                 </th>
               ))}
@@ -97,10 +91,7 @@ function MedicineTable({
                   <td>
                     {medicine.id ? (
                       <div className="row-actions">
-                        <button
-                          className="text-action"
-                          onClick={() => onEdit(medicine)}
-                        >
+                        <button className="text-action" onClick={() => onEdit(medicine)}>
                           Editar
                         </button>
                         <button
@@ -111,9 +102,7 @@ function MedicineTable({
                         </button>
                       </div>
                     ) : (
-                      <span title="A API não retornou o identificador">
-                        Indisponível
-                      </span>
+                      <span title="A API não retornou o identificador">Indisponível</span>
                     )}
                   </td>
                 </tr>
@@ -126,7 +115,7 @@ function MedicineTable({
         Exibindo {visibleMedicines.length} de {medicines.length} medicamentos
       </p>
     </section>
-  )
+  );
 }
 
-export default MedicineTable
+export default MedicineTable;
