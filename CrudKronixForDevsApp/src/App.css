@@ -125,6 +125,15 @@
   white-space: nowrap;
 }
 
+.user-name {
+  overflow: hidden;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .logout-button {
   width: fit-content;
   padding: 0;

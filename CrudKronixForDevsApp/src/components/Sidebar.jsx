@@ -6,7 +6,9 @@ const menuItems = [
 
 // Renderiza a navegação lateral. O estado de página e as ações pertencem ao
 // componente pai; este componente apenas apresenta os itens e encaminha cliques.
-function Sidebar({ activePage, userEmail, onNavigate, onLogout }) {
+function Sidebar({ activePage, userEmail, userName, onNavigate, onLogout }) {
+  const displayName = userName || userEmail
+
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -28,8 +30,9 @@ function Sidebar({ activePage, userEmail, onNavigate, onLogout }) {
         ))}
       </nav>
       <div className="sidebar-bottom">
-        <div className="user-avatar">{userEmail.slice(0, 1).toUpperCase()}</div>
+        <div className="user-avatar">{displayName.slice(0, 1).toUpperCase()}</div>
         <div className="user-info">
+          {userName && <span className="user-name">{userName}</span>}
           <span className="user-email">{userEmail}</span>
           <button className="logout-button" onClick={onLogout}>
             Sair

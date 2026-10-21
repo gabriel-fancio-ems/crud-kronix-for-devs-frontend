@@ -4,12 +4,12 @@ const EXPIRY_PATTERN = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2}) UTC$/
 // O sufixo UTC é literal: a formatação sempre usa o fuso universal, não o local.
 export function formatExpiresAtUtc(value) {
   if (typeof value !== 'string' || !value.trim()) {
-    throw new Error('A resposta da API não incluiu expiresAtUtc.')
+    throw new Error('A resposta da API não incluiu a data de expiração.')
   }
 
   const date = parseExpiresAtUtc(value)
   if (!date) {
-    throw new Error('A data expiresAtUtc retornada pela API é inválida.')
+    throw new Error('A data de expiração retornada pela API é inválida.')
   }
 
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -60,11 +60,14 @@ export function parseExpiresAtUtc(value) {
   }
 
   // ISO 8601 é o formato padrão de serialização de DateTime no .NET.
-  const isoUtcPattern =
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
-  if (!isoUtcPattern.test(value)) return null
+  const isoDateTimePattern =
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?$/
+  if (!isoDateTimePattern.test(value)) return null
 
-  const date = new Date(value)
+  // DateTime values without an offset are treated as UTC, matching the token
+  // expiry convention used by this application.
+  const hasTimeZone = /(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+  const date = new Date(hasTimeZone ? value : `${value}Z`)
   return Number.isNaN(date.getTime()) ? null : date
 }
 

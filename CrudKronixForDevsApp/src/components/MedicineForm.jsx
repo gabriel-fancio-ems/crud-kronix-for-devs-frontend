@@ -46,15 +46,6 @@ function MedicineForm({
             />
           </label>
           <label className="field">
-            <span>Fabricante</span>
-            <input
-              name="fabricante"
-              value={form.fabricante}
-              onChange={onFieldChange}
-              required
-            />
-          </label>
-          <label className="field">
             <span>Preço (R$)</span>
             <input
               name="preco"

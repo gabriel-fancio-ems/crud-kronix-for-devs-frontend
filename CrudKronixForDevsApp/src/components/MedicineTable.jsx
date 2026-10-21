@@ -4,7 +4,6 @@ import { formatDate } from '../utils/formatDate'
 const columns = [
   ['nome', 'Medicamento'],
   ['principioAtivo', 'Princípio ativo'],
-  ['fabricante', 'Fabricante'],
   ['preco', 'Preço'],
   ['quantidadeEstoque', 'Estoque'],
   ['dataValidade', 'Validade'],
@@ -70,24 +69,23 @@ function MedicineTable({
           <tbody>
             {loading ? (
               <tr>
-                <td className="empty-state" colSpan={7}>
+                <td className="empty-state" colSpan={6}>
                   Carregando medicamentos...
                 </td>
               </tr>
             ) : visibleMedicines.length === 0 ? (
               <tr>
-                <td className="empty-state" colSpan={7}>
+                <td className="empty-state" colSpan={6}>
                   {search
                     ? 'Nenhum medicamento encontrado.'
                     : 'Nenhum medicamento cadastrado ainda.'}
                 </td>
               </tr>
             ) : (
-              visibleMedicines.map((medicine) => (
-                <tr key={medicine.id}>
+              visibleMedicines.map((medicine, index) => (
+                <tr key={medicine.id ?? index}>
                   <td className="medicine-name">{medicine.nome}</td>
                   <td>{medicine.principioAtivo}</td>
-                  <td>{medicine.fabricante}</td>
                   <td>
                     {Number(medicine.preco).toLocaleString('pt-BR', {
                       style: 'currency',
@@ -97,20 +95,26 @@ function MedicineTable({
                   <td>{medicine.quantidadeEstoque}</td>
                   <td>{formatDate(medicine.dataValidade)}</td>
                   <td>
-                    <div className="row-actions">
-                      <button
-                        className="text-action"
-                        onClick={() => onEdit(medicine)}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        className="text-action text-danger"
-                        onClick={() => onDelete(medicine)}
-                      >
-                        Excluir
-                      </button>
-                    </div>
+                    {medicine.id ? (
+                      <div className="row-actions">
+                        <button
+                          className="text-action"
+                          onClick={() => onEdit(medicine)}
+                        >
+                          Editar
+                        </button>
+                        <button
+                          className="text-action text-danger"
+                          onClick={() => onDelete(medicine)}
+                        >
+                          Excluir
+                        </button>
+                      </div>
+                    ) : (
+                      <span title="A API não retornou o identificador">
+                        Indisponível
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))

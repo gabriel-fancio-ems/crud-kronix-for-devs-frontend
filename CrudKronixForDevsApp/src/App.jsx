@@ -8,7 +8,9 @@ import { isTokenExpired } from './utils/tokenExpiry'
 import './App.css'
 
 const AUTH_TOKEN_KEY = 'ems-crud-token'
+const AUTH_TOKEN_TYPE_KEY = 'ems-crud-token-type'
 const AUTH_EMAIL_KEY = 'ems-crud-email'
+const AUTH_NAME_KEY = 'ems-crud-name'
 const AUTH_EXPIRES_AT_UTC = 'ems-crud-token-expires-at-utc'
 
 // Componente raiz: mantém o estado de autenticação e decide qual área da
@@ -17,8 +19,14 @@ function App() {
   const [token, setToken] = useState(
     () => localStorage.getItem(AUTH_TOKEN_KEY) || '',
   )
+  const [tokenType, setTokenType] = useState(
+    () => localStorage.getItem(AUTH_TOKEN_TYPE_KEY) || 'Bearer',
+  )
   const [userEmail, setUserEmail] = useState(
     () => localStorage.getItem(AUTH_EMAIL_KEY) || '',
+  )
+  const [userName, setUserName] = useState(
+    () => localStorage.getItem(AUTH_NAME_KEY) || '',
   )
   const [expiresDateToken, setExpiresDateToken] = useState(
     () => localStorage.getItem(AUTH_EXPIRES_AT_UTC) || '',
@@ -27,12 +35,16 @@ function App() {
 
   // Persiste a sessão depois do login e atualiza o estado React para trocar
   // imediatamente da tela de acesso para a área autenticada.
-  function handleLogin(accessToken, email, expiresAtUtc) {
+  function handleLogin(accessToken, accessTokenType, email, name, expiresAtUtc) {
     localStorage.setItem(AUTH_TOKEN_KEY, accessToken)
+    localStorage.setItem(AUTH_TOKEN_TYPE_KEY, accessTokenType)
     localStorage.setItem(AUTH_EMAIL_KEY, email)
+    localStorage.setItem(AUTH_NAME_KEY, name)
     localStorage.setItem(AUTH_EXPIRES_AT_UTC, expiresAtUtc)
     setToken(accessToken)
+    setTokenType(accessTokenType)
     setUserEmail(email)
+    setUserName(name)
     setExpiresDateToken(expiresAtUtc)
   }
 
@@ -40,12 +52,18 @@ function App() {
   // evitando que a próxima atualização restaure uma autenticação já encerrada.
   function handleLogout() {
     localStorage.removeItem(AUTH_TOKEN_KEY)
+    localStorage.removeItem(AUTH_TOKEN_TYPE_KEY)
     localStorage.removeItem(AUTH_EMAIL_KEY)
+    localStorage.removeItem(AUTH_NAME_KEY)
     localStorage.removeItem(AUTH_EXPIRES_AT_UTC)
     setToken('')
+    setTokenType('Bearer')
     setUserEmail('')
+    setUserName('')
     setExpiresDateToken('')
   }
+
+  const authToken = { accessToken: token, tokenType }
 
   if (!token || isTokenExpired(expiresDateToken)) {
     return <LoginScreen onLogin={handleLogin} />
@@ -56,12 +74,13 @@ function App() {
       <Sidebar
         activePage={activePage}
         userEmail={userEmail}
+        userName={userName}
         onNavigate={setActivePage}
         onLogout={handleLogout}
       />
       <main className="main-content">
-        {activePage === 'medicamentos' && <MedicinesPage token={token} />}
-        {activePage === 'anexos' && <AttachmentsPage token={token} />}
+        {activePage === 'medicamentos' && <MedicinesPage token={authToken} />}
+        {activePage === 'anexos' && <AttachmentsPage token={authToken} />}
         {activePage === 'arquivos' && <FileGenerationPage />}
       </main>
     </div>

@@ -5,9 +5,11 @@ const api = axios.create({
 })
 
 function withAuthorization(token) {
+  const accessToken = typeof token === 'string' ? token : token.accessToken
+  const tokenType = typeof token === 'string' ? 'Bearer' : token.tokenType
   return {
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `${tokenType} ${accessToken}`,
     },
   }
 }
@@ -17,15 +19,40 @@ export async function login(email, password) {
   return data
 }
 
+function mapMedicationResponse(medication) {
+  return {
+    id: medication.id ?? medication.Id,
+    nome: medication.name ?? medication.Name ?? '',
+    principioAtivo:
+      medication.activeIngredient ?? medication.ActiveIngredient ?? '',
+    preco: medication.price ?? medication.Price ?? 0,
+    quantidadeEstoque:
+      medication.stockQuantity ?? medication.StockQuantity ?? 0,
+    dataValidade:
+      medication.expirationDate ?? medication.ExpirationDate ?? '',
+    createdAt: medication.createdAt ?? medication.CreatedAt,
+  }
+}
+
+function mapMedicationRequest(medicamento) {
+  return {
+    name: medicamento.nome,
+    activeIngredient: medicamento.principioAtivo,
+    price: medicamento.preco,
+    quantityInStock: medicamento.quantidadeEstoque,
+    expirationDate: medicamento.dataValidade,
+  }
+}
+
 export async function getMedicamentos(token) {
-  const { data } = await api.get('/medicamentos', withAuthorization(token))
-  return data
+  const { data } = await api.get('/medication', withAuthorization(token))
+  return Array.isArray(data) ? data.map(mapMedicationResponse) : data
 }
 
 export async function createMedicamento(medicamento, token) {
   const { data } = await api.post(
-    '/medicamentos',
-    medicamento,
+    '/medication',
+    mapMedicationRequest(medicamento),
     withAuthorization(token),
   )
   return data
@@ -33,16 +60,16 @@ export async function createMedicamento(medicamento, token) {
 
 export async function getMedicamentoById(id, token) {
   const { data } = await api.get(
-    `/medicamentos/${id}`,
+    `/medication/${id}`,
     withAuthorization(token),
   )
-  return data
+  return mapMedicationResponse(data)
 }
 
 export async function updateMedicamento(id, medicamento, token) {
   const { data } = await api.put(
-    `/medicamentos/${id}`,
-    medicamento,
+    `/medication/${id}`,
+    mapMedicationRequest(medicamento),
     withAuthorization(token),
   )
   return data
@@ -50,7 +77,7 @@ export async function updateMedicamento(id, medicamento, token) {
 
 export async function deleteMedicamento(id, token) {
   const { data } = await api.delete(
-    `/medicamentos/${id}`,
+    `/medication/${id}`,
     withAuthorization(token),
   )
   return data

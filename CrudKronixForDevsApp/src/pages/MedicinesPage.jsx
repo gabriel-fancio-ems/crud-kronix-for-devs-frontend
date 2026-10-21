@@ -13,7 +13,6 @@ import { getErrorMessage } from '../utils/errors'
 const emptyMedicine = {
   nome: '',
   principioAtivo: '',
-  fabricante: '',
   preco: '',
   quantidadeEstoque: '',
   dataValidade: '',
@@ -86,7 +85,7 @@ function MedicinesPage({ token }) {
     const term = search.trim().toLocaleLowerCase('pt-BR')
     return [...medicines]
       .filter((medicine) =>
-        [medicine.nome, medicine.principioAtivo, medicine.fabricante]
+        [medicine.nome, medicine.principioAtivo]
           .filter(Boolean)
           .some((value) => value.toLocaleLowerCase('pt-BR').includes(term)),
       )
@@ -163,7 +162,6 @@ function MedicinesPage({ token }) {
     setForm({
       nome: medicine.nome ?? '',
       principioAtivo: medicine.principioAtivo ?? '',
-      fabricante: medicine.fabricante ?? '',
       preco: medicine.preco ?? '',
       quantidadeEstoque: medicine.quantidadeEstoque ?? '',
       dataValidade: medicine.dataValidade?.slice(0, 10) ?? '',
