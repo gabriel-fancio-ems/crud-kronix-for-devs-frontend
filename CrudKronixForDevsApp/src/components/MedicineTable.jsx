@@ -7,6 +7,7 @@ const columns = [
   ['preco', 'Preço'],
   ['quantidadeEstoque', 'Estoque'],
   ['dataValidade', 'Validade'],
+  ['centroOperacao', 'Centro de operação'],
 ];
 
 // Apresenta a lista recebida da página. Busca, ordenação e ações são delegadas
@@ -63,13 +64,13 @@ function MedicineTable({
           <tbody>
             {loading ? (
               <tr>
-                <td className="empty-state" colSpan={6}>
+                <td className="empty-state" colSpan={7}>
                   Carregando medicamentos...
                 </td>
               </tr>
             ) : visibleMedicines.length === 0 ? (
               <tr>
-                <td className="empty-state" colSpan={6}>
+                <td className="empty-state" colSpan={7}>
                   {search
                     ? 'Nenhum medicamento encontrado.'
                     : 'Nenhum medicamento cadastrado ainda.'}
@@ -88,6 +89,7 @@ function MedicineTable({
                   </td>
                   <td>{medicine.quantidadeEstoque}</td>
                   <td>{formatDate(medicine.dataValidade)}</td>
+                  <td>{medicine.centroOperacao || '—'}</td>
                   <td>
                     {medicine.id ? (
                       <div className="row-actions">

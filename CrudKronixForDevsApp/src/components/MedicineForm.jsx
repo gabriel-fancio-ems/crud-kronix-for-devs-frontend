@@ -9,6 +9,7 @@ function MedicineForm({
   error,
   notice,
   minExpirationDate,
+  operationCenters,
   onFieldChange,
   onSubmit,
   onCancel,
@@ -76,6 +77,25 @@ function MedicineForm({
               value={form.dataValidade}
               onChange={onFieldChange}
             />
+          </label>
+          <label className="field">
+            <span>Centro de operação</span>
+            <select
+              name="centroOperacaoId"
+              value={form.centroOperacaoId}
+              onChange={onFieldChange}
+              required
+            >
+              <option value="" disabled>
+                {operationCenters.length ? 'Selecione' : 'Nenhum centro ativo cadastrado'}
+              </option>
+              {operationCenters.map((center) => (
+                <option key={center.id} value={center.id}>
+                  {center.descricao}
+                  {center.status !== 'Active' ? ' (inativo)' : ''}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
         {error && <p className="message message-error">{error}</p>}

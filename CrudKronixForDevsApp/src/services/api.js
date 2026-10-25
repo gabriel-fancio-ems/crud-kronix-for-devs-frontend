@@ -27,6 +27,7 @@ function mapMedicationResponse(medication) {
     preco: medication.price ?? medication.Price ?? 0,
     quantidadeEstoque: medication.stockQuantity ?? medication.StockQuantity ?? 0,
     dataValidade: medication.expirationDate ?? medication.ExpirationDate ?? '',
+    centroOperacaoId: medication.operationCenterId ?? medication.OperationCenterId ?? '',
     createdAt: medication.createdAt ?? medication.CreatedAt,
   };
 }
@@ -36,8 +37,9 @@ function mapMedicationRequest(medicamento) {
     name: medicamento.nome,
     activeIngredient: medicamento.principioAtivo,
     price: medicamento.preco,
-    quantityInStock: medicamento.quantidadeEstoque,
+    stockQuantity: medicamento.quantidadeEstoque,
     expirationDate: medicamento.dataValidade,
+    operationCenterId: medicamento.centroOperacaoId,
   };
 }
 
@@ -71,6 +73,56 @@ export async function updateMedicamento(id, medicamento, token) {
 
 export async function deleteMedicamento(id, token) {
   const { data } = await api.delete(`/medication/${id}`, withAuthorization(token));
+  return data;
+}
+
+// O status trafega como texto ("Active" ou "Inactive"), conforme o enum da API.
+function mapOperationCenterResponse(operationCenter) {
+  return {
+    id: operationCenter.id ?? operationCenter.Id,
+    descricao: operationCenter.description ?? operationCenter.Description ?? '',
+    status: operationCenter.status ?? operationCenter.Status ?? '',
+    createdAt: operationCenter.createdAt ?? operationCenter.CreatedAt,
+  };
+}
+
+function mapOperationCenterRequest(centroOperacao) {
+  return {
+    description: centroOperacao.descricao,
+    status: centroOperacao.status,
+  };
+}
+
+export async function getCentrosOperacao(token) {
+  const { data } = await api.get('/operation-center', withAuthorization(token));
+  return Array.isArray(data) ? data.map(mapOperationCenterResponse) : data;
+}
+
+export async function createCentroOperacao(centroOperacao, token) {
+  const { data } = await api.post(
+    '/operation-center',
+    mapOperationCenterRequest(centroOperacao),
+    withAuthorization(token)
+  );
+  return data;
+}
+
+export async function getCentroOperacaoById(id, token) {
+  const { data } = await api.get(`/operation-center/${id}`, withAuthorization(token));
+  return mapOperationCenterResponse(data);
+}
+
+export async function updateCentroOperacao(id, centroOperacao, token) {
+  const { data } = await api.put(
+    `/operation-center/${id}`,
+    mapOperationCenterRequest(centroOperacao),
+    withAuthorization(token)
+  );
+  return data;
+}
+
+export async function deleteCentroOperacao(id, token) {
+  const { data } = await api.delete(`/operation-center/${id}`, withAuthorization(token));
   return data;
 }
 

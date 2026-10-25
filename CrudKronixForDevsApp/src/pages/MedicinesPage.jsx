@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import {
   createMedicamento,
   deleteMedicamento,
+  getCentrosOperacao,
   getMedicamentos,
   updateMedicamento,
 } from '../services/api';
@@ -16,6 +17,7 @@ const emptyMedicine = {
   preco: '',
   quantidadeEstoque: '',
   dataValidade: '',
+  centroOperacaoId: '',
 };
 
 // Consulta a API e valida o formato esperado antes de permitir que a página
@@ -24,6 +26,15 @@ async function requestMedicines(token) {
   const result = await getMedicamentos(token);
   if (!Array.isArray(result)) {
     throw new Error('A API retornou uma lista de medicamentos inválida.');
+  }
+  return result;
+}
+
+// Os centros de operação alimentam o select do formulário e a coluna da tabela.
+async function requestOperationCenters(token) {
+  const result = await getCentrosOperacao(token);
+  if (!Array.isArray(result)) {
+    throw new Error('A API retornou uma lista de centros de operação inválida.');
   }
   return result;
 }
@@ -40,6 +51,7 @@ function getTodayDateInputValue() {
 // e operações de criação, atualização e remoção.
 function MedicinesPage({ token }) {
   const [medicines, setMedicines] = useState([]);
+  const [operationCenters, setOperationCenters] = useState([]);
   const [form, setForm] = useState(emptyMedicine);
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
@@ -70,10 +82,11 @@ function MedicinesPage({ token }) {
   // A flag impede atualizações de estado se a tela desmontar antes da resposta.
   useEffect(() => {
     let active = true;
-    requestMedicines(token)
-      .then((result) => {
+    Promise.all([requestMedicines(token), requestOperationCenters(token)])
+      .then(([medicinesResult, operationCentersResult]) => {
         if (!active) return;
-        setMedicines(result);
+        setMedicines(medicinesResult);
+        setOperationCenters(operationCentersResult);
         setError('');
       })
       .catch((loadError) => {
@@ -87,13 +100,34 @@ function MedicinesPage({ token }) {
     };
   }, [token]);
 
+  // Indexa as descrições por ID para exibir o nome do centro na tabela e
+  // permitir que a busca e a ordenação considerem esse texto.
+  const operationCenterNames = useMemo(
+    () => new Map(operationCenters.map((center) => [center.id, center.descricao])),
+    [operationCenters]
+  );
+
+  // Somente centros ativos podem ser escolhidos. Ao editar um medicamento
+  // vinculado a um centro inativo, esse centro continua disponível no select.
+  const selectableOperationCenters = useMemo(
+    () =>
+      operationCenters.filter(
+        (center) => center.status === 'Active' || center.id === form.centroOperacaoId
+      ),
+    [operationCenters, form.centroOperacaoId]
+  );
+
   // Calcula uma cópia filtrada e ordenada, sem modificar a lista original.
   // O cálculo só é repetido quando lista, busca ou critério de ordenação mudam.
   const visibleMedicines = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR');
-    return [...medicines]
+    return medicines
+      .map((medicine) => ({
+        ...medicine,
+        centroOperacao: operationCenterNames.get(medicine.centroOperacaoId) ?? '',
+      }))
       .filter((medicine) =>
-        [medicine.nome, medicine.principioAtivo]
+        [medicine.nome, medicine.principioAtivo, medicine.centroOperacao]
           .filter(Boolean)
           .some((value) => value.toLocaleLowerCase('pt-BR').includes(term))
       )
@@ -109,7 +143,7 @@ function MedicinesPage({ token }) {
               });
         return sort.direction === 'asc' ? comparison : -comparison;
       });
-  }, [medicines, search, sort]);
+  }, [medicines, operationCenterNames, search, sort]);
 
   // Atualiza somente o campo alterado, identificando-o pelo atributo `name`
   // do input; os demais valores digitados são preservados.
@@ -176,6 +210,7 @@ function MedicinesPage({ token }) {
       preco: medicine.preco ?? '',
       quantidadeEstoque: medicine.quantidadeEstoque ?? '',
       dataValidade: medicine.dataValidade?.slice(0, 10) ?? '',
+      centroOperacaoId: medicine.centroOperacaoId ?? '',
     });
     setEditingId(medicine.id);
     setNotice('');
@@ -213,6 +248,7 @@ function MedicinesPage({ token }) {
         error={error}
         notice={notice}
         minExpirationDate={getTodayDateInputValue()}
+        operationCenters={selectableOperationCenters}
         onFieldChange={updateField}
         onSubmit={handleSubmit}
         onCancel={resetForm}

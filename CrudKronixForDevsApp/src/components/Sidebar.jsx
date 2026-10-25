@@ -1,6 +1,9 @@
-import { Pill } from 'lucide-react';
+import { Pill, Warehouse } from 'lucide-react';
 
-const menuItems = [{ id: 'medicamentos', label: 'Medicamentos', icon: Pill }];
+const menuItems = [
+  { id: 'medicamentos', label: 'Medicamentos', icon: Pill },
+  { id: 'centros-operacao', label: 'Centros de operação', icon: Warehouse },
+];
 
 // Renderiza a navegação lateral. O estado de página e as ações pertencem ao
 // componente pai; este componente apenas apresenta os itens e encaminha cliques.
