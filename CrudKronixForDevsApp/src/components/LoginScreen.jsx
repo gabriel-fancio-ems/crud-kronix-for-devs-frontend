@@ -1,49 +1,71 @@
-import { useState } from 'react'
-import { login } from '../services/api'
-import { getErrorMessage } from '../utils/errors'
-import { formatExpiresAtUtc } from '../utils/tokenExpiry'
+import { useState } from 'react';
+import { login } from '../services/api';
+import { getErrorMessage } from '../utils/errors';
+import { formatExpiresAtUtc } from '../utils/tokenExpiry';
 
-// Normaliza os formatos de token mais comuns retornados pela API de login.
-// Algumas APIs retornam o token diretamente; outras o envolvem em um objeto.
+function getResponsePayload(session) {
+  return session?.data && typeof session.data === 'object' ? session.data : session;
+}
+
 function getToken(session) {
-  if (typeof session === 'string') return session
+  if (typeof session === 'string') return session;
+  const payload = getResponsePayload(session);
   return (
-    session?.token ||
-    session?.accessToken ||
-    session?.jwt ||
-    session?.data?.token ||
-    session?.data?.accessToken ||
+    payload?.accessToken ||
+    payload?.AccessToken ||
+    payload?.token ||
+    payload?.Token ||
+    payload?.jwt ||
+    payload?.Jwt ||
     ''
-  )
+  );
 }
 
 // Tela responsável por coletar as credenciais, chamar a API e comunicar ao
 // componente raiz quando a autenticação for concluída com sucesso.
 function LoginScreen({ onLogin }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   // Interrompe o envio HTML padrão, solicita autenticação e atualiza o estado
   // visual de carregamento/erro durante a chamada assíncrona.
   async function handleSubmit(event) {
-    event.preventDefault()
-    setError('')
-    setLoading(true)
+    event.preventDefault();
+    setError('');
+    setLoading(true);
     try {
-      const session = await login(email, password)
-      const token = getToken(session)
-      if (!token) {
-        throw new Error('A resposta da API não incluiu um token de acesso.')
+      const session = await login(email, password);
+      const token = getToken(session);
+      if (typeof token !== 'string' || !token.trim()) {
+        throw new Error('A resposta da API não incluiu um token de acesso.');
       }
-      const expiresAtUtc =
-        session?.expiresAtUtc || session?.data?.expiresAtUtc || ''
-      onLogin(token, email, formatExpiresAtUtc(expiresAtUtc))
+      const payload = getResponsePayload(session);
+      const responseTokenType = payload?.tokenType ?? payload?.TokenType;
+      const tokenType = responseTokenType ?? 'Bearer';
+      if (typeof tokenType !== 'string' || !tokenType.trim()) {
+        throw new Error('A resposta da API não incluiu o tipo do token.');
+      }
+      const expiresAt =
+        payload?.expiresAt ??
+        payload?.ExpiresAt ??
+        payload?.expiresAtUtc ??
+        payload?.ExpiresAtUtc ??
+        session?.expiresAt ??
+        session?.ExpiresAt ??
+        session?.expiresAtUtc ??
+        session?.ExpiresAtUtc;
+      const responseEmail = payload?.email ?? payload?.Email;
+      const responseName = payload?.name ?? payload?.Name;
+      const userEmail =
+        typeof responseEmail === 'string' && responseEmail.trim() ? responseEmail : email;
+      const userName = typeof responseName === 'string' ? responseName : '';
+      onLogin(token.trim(), tokenType.trim(), userEmail, userName, formatExpiresAtUtc(expiresAt));
     } catch (loginError) {
-      setError(getErrorMessage(loginError))
+      setError(getErrorMessage(loginError));
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
@@ -56,9 +78,7 @@ function LoginScreen({ onLogin }) {
         </div>
         <p className="eyebrow">ÁREA RESTRITA</p>
         <h1>Acesse sua conta</h1>
-        <p className="login-description">
-          Entre para gerenciar o catálogo de medicamentos.
-        </p>
+        <p className="login-description">Entre para gerenciar o catálogo de medicamentos.</p>
         <label className="field">
           <span>Email</span>
           <input
@@ -85,7 +105,7 @@ function LoginScreen({ onLogin }) {
         </button>
       </form>
     </main>
-  )
+  );
 }
 
-export default LoginScreen
+export default LoginScreen;

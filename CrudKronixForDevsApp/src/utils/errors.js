@@ -6,5 +6,5 @@ export function getErrorMessage(error) {
     error.response?.data?.title ||
     error.message ||
     'Ocorreu um erro inesperado.'
-  )
+  );
 }

@@ -1,14 +1,14 @@
-import { Search } from 'lucide-react'
-import { formatDate } from '../utils/formatDate'
+import { Search } from 'lucide-react';
+import { formatDate } from '../utils/formatDate';
 
 const columns = [
   ['nome', 'Medicamento'],
   ['principioAtivo', 'Princípio ativo'],
-  ['fabricante', 'Fabricante'],
   ['preco', 'Preço'],
   ['quantidadeEstoque', 'Estoque'],
   ['dataValidade', 'Validade'],
-]
+  ['centroOperacao', 'Centro de operação'],
+];
 
 // Apresenta a lista recebida da página. Busca, ordenação e ações são delegadas
 // ao componente pai para manter a tabela focada somente na apresentação.
@@ -54,13 +54,7 @@ function MedicineTable({
                     aria-label={`Ordenar por ${label}`}
                   >
                     {label}
-                    <span>
-                      {sort.key === key
-                        ? sort.direction === 'asc'
-                          ? '↑'
-                          : '↓'
-                        : '↕'}
-                    </span>
+                    <span>{sort.key === key ? (sort.direction === 'asc' ? '↑' : '↓') : '↕'}</span>
                   </button>
                 </th>
               ))}
@@ -83,11 +77,10 @@ function MedicineTable({
                 </td>
               </tr>
             ) : (
-              visibleMedicines.map((medicine) => (
-                <tr key={medicine.id}>
+              visibleMedicines.map((medicine, index) => (
+                <tr key={medicine.id ?? index}>
                   <td className="medicine-name">{medicine.nome}</td>
                   <td>{medicine.principioAtivo}</td>
-                  <td>{medicine.fabricante}</td>
                   <td>
                     {Number(medicine.preco).toLocaleString('pt-BR', {
                       style: 'currency',
@@ -96,21 +89,23 @@ function MedicineTable({
                   </td>
                   <td>{medicine.quantidadeEstoque}</td>
                   <td>{formatDate(medicine.dataValidade)}</td>
+                  <td>{medicine.centroOperacao || '—'}</td>
                   <td>
-                    <div className="row-actions">
-                      <button
-                        className="text-action"
-                        onClick={() => onEdit(medicine)}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        className="text-action text-danger"
-                        onClick={() => onDelete(medicine)}
-                      >
-                        Excluir
-                      </button>
-                    </div>
+                    {medicine.id ? (
+                      <div className="row-actions">
+                        <button className="text-action" onClick={() => onEdit(medicine)}>
+                          Editar
+                        </button>
+                        <button
+                          className="text-action text-danger"
+                          onClick={() => onDelete(medicine)}
+                        >
+                          Excluir
+                        </button>
+                      </div>
+                    ) : (
+                      <span title="A API não retornou o identificador">Indisponível</span>
+                    )}
                   </td>
                 </tr>
               ))
@@ -122,7 +117,7 @@ function MedicineTable({
         Exibindo {visibleMedicines.length} de {medicines.length} medicamentos
       </p>
     </section>
-  )
+  );
 }
 
-export default MedicineTable
+export default MedicineTable;

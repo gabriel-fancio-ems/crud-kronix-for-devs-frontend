@@ -74,7 +74,9 @@
   font-size: 13px;
   font-weight: 550;
   cursor: pointer;
-  transition: background 150ms ease, color 150ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .nav-item:hover {
@@ -121,6 +123,15 @@
   overflow: hidden;
   color: #9fe3f9;
   font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-name {
+  overflow: hidden;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -238,6 +249,7 @@
 }
 
 .field input,
+.field select,
 .inline-edit {
   width: 100%;
   height: 39px;
@@ -250,14 +262,36 @@
   box-sizing: border-box;
   font: inherit;
   font-size: 13px;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .field input:focus,
+.field select:focus,
 .inline-edit:focus,
 .search-field:focus-within {
   border-color: #d85c63;
   box-shadow: 0 0 0 3px rgb(216 92 99 / 12%);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-active {
+  color: #1f7a4d;
+  background: #e6f4ec;
+}
+
+.status-inactive {
+  color: #6b7280;
+  background: #eef0f3;
 }
 
 .form-actions {
@@ -279,7 +313,9 @@
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
 }
 
 .button:disabled {

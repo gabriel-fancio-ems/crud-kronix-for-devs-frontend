@@ -80,10 +80,21 @@ Abra no navegador o endereço mostrado no terminal.
 ### 5. Entre na aplicação
 
 Faça login com um email e uma senha aceitos pela API. O endpoint usado para
-autenticação é `/api/auth/login`; a resposta deve incluir um token de acesso
-(`token`, `accessToken` ou `jwt`, diretamente ou dentro de `data`). Sem uma API
-em execução e credenciais válidas, não será possível acessar as telas
-protegidas.
+autenticação é `/api/auth/login`. A resposta atual inclui `accessToken`,
+`tokenType`, `expiresAt`, `name` e `email` (em JSON, normalmente com nomes em
+camelCase). O frontend também aceita a resposta dentro de `data` e formatos
+legados de token. Sem uma API em execução e credenciais válidas, não será
+possível acessar as telas protegidas.
+
+### Medicamentos
+
+Os endpoints `/api/medication` recebem `name`, `activeIngredient`, `price`,
+`quantityInStock` e `expirationDate` no POST e no PUT. O frontend adapta esses
+campos do formulário para o contrato da API e mapeia a resposta (`stockQuantity`,
+entre os demais campos) para a tabela. A data de validade pode ficar vazia.
+Quando informada, deve ser hoje ou uma data futura.
+Quando uma resposta não incluir `id`, as ações de edição e exclusão ficam
+indisponíveis para aquele registro.
 
 ## Comandos disponíveis
 

@@ -10,7 +10,7 @@ function PageHeader({ eyebrow, title, description, trailing }) {
       </div>
       {trailing}
     </header>
-  )
+  );
 }
 
-export default PageHeader
+export default PageHeader;
