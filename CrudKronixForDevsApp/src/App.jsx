@@ -4,6 +4,7 @@ import FileGenerationPage from './pages/FileGenerationPage';
 import LoginScreen from './components/LoginScreen';
 import Sidebar from './components/Sidebar';
 import MedicinesPage from './pages/MedicinesPage';
+import OperationCentersPage from './pages/OperationCentersPage';
 import { isTokenExpired } from './utils/tokenExpiry';
 import './App.css';
 
@@ -74,6 +75,7 @@ function App() {
       />
       <main className="main-content">
         {activePage === 'medicamentos' && <MedicinesPage token={authToken} />}
+        {activePage === 'centros-operacao' && <OperationCentersPage token={authToken} />}
         {activePage === 'anexos' && <AttachmentsPage token={authToken} />}
         {activePage === 'arquivos' && <FileGenerationPage />}
       </main>
