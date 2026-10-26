@@ -1,13 +1,13 @@
-import { Pill, Warehouse } from 'lucide-react';
+import { FileText, Paperclip, Pill, Warehouse } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
 
 const menuItems = [
-  { id: 'medicamentos', label: 'Medicamentos', icon: Pill },
-  { id: 'centros-operacao', label: 'Centros de operação', icon: Warehouse },
+  { to: '/medicamentos', label: 'Medicamentos', icon: Pill },
+  { to: '/centros-operacao', label: 'Centros de operação', icon: Warehouse }
 ];
 
-// Renderiza a navegação lateral. O estado de página e as ações pertencem ao
-// componente pai; este componente apenas apresenta os itens e encaminha cliques.
-function Sidebar({ activePage, userEmail, userName, onNavigate, onLogout }) {
+// Renderiza os links das telas e identifica automaticamente a rota ativa.
+function Sidebar({ userEmail, userName, onLogout }) {
   const displayName = userName || userEmail;
 
   return (
@@ -18,16 +18,15 @@ function Sidebar({ activePage, userEmail, userName, onNavigate, onLogout }) {
       </div>
       <div className="sidebar-label">MENU PRINCIPAL</div>
       <nav aria-label="Menu principal">
-        {menuItems.map(({ id, label, icon: MenuIcon }) => (
-          <button
-            key={id}
-            className={`nav-item ${activePage === id ? 'active' : ''}`}
-            onClick={() => onNavigate(id)}
-            aria-current={activePage === id ? 'page' : undefined}
+        {menuItems.map(({ to, label, icon: MenuIcon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
           >
             <MenuIcon size={20} aria-hidden="true" />
             <span>{label}</span>
-          </button>
+          </NavLink>
         ))}
       </nav>
       <div className="sidebar-bottom">
