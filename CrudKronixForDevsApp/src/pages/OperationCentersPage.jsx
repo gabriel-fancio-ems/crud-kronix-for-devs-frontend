@@ -8,6 +8,7 @@ import {
   getCentrosOperacao,
   updateCentroOperacao,
 } from '../services/api';
+import * as ui from '../styles/ui';
 import { getErrorMessage } from '../utils/errors';
 import { getOperationCenterStatusLabel } from '../utils/operationCenterStatus';
 
@@ -178,7 +179,7 @@ function OperationCentersPage({ token }) {
         eyebrow="CADASTROS"
         title="Centros de operação"
         description="Cadastre e gerencie os centros de operação vinculados aos medicamentos."
-        trailing={<span className="count-badge">{operationCenters.length} itens</span>}
+        trailing={<span className={ui.countBadge}>{operationCenters.length} itens</span>}
       />
       <OperationCenterForm
         form={form}
