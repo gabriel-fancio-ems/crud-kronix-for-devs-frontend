@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import * as ui from '../styles/ui';
 import { formatDate } from '../utils/formatDate';
 
 const columns = [
@@ -25,15 +26,16 @@ function MedicineTable({
   onDelete,
 }) {
   return (
-    <section className="card table-card">
-      <div className="section-heading table-heading">
+    <section className={`${ui.card} pb-3.5!`}>
+      <div className={`${ui.sectionHeading} max-md:flex-col`}>
         <div>
-          <h2>Medicamentos cadastrados</h2>
-          <p>Consulte, ordene ou atualize os registros.</p>
+          <h2 className={ui.sectionTitle}>Medicamentos cadastrados</h2>
+          <p className={ui.sectionDescription}>Consulte, ordene ou atualize os registros.</p>
         </div>
-        <label className="search-field">
+        <label className={ui.searchField}>
           <Search size={18} aria-hidden="true" />
           <input
+            className={ui.searchInput}
             value={search}
             onChange={(event) => onSearch(event.target.value)}
             placeholder="Buscar medicamento"
@@ -41,15 +43,15 @@ function MedicineTable({
           />
         </label>
       </div>
-      {error && !loading && <p className="message message-error">{error}</p>}
-      <div className="table-wrap">
-        <table>
+      {error && !loading && <p className={ui.messageError}>{error}</p>}
+      <div className={ui.tableWrap}>
+        <table className={ui.table}>
           <thead>
-            <tr>
+            <tr className={ui.tableHeadRow}>
               {columns.map(([key, label]) => (
                 <th key={key}>
                   <button
-                    className="sort-button"
+                    className={ui.sortButton}
                     onClick={() => onSort(key)}
                     aria-label={`Ordenar por ${label}`}
                   >
@@ -63,14 +65,14 @@ function MedicineTable({
           </thead>
           <tbody>
             {loading ? (
-              <tr>
-                <td className="empty-state" colSpan={7}>
+              <tr className={ui.tableRow}>
+                <td className={ui.emptyState} colSpan={7}>
                   Carregando medicamentos...
                 </td>
               </tr>
             ) : visibleMedicines.length === 0 ? (
-              <tr>
-                <td className="empty-state" colSpan={7}>
+              <tr className={ui.tableRow}>
+                <td className={ui.emptyState} colSpan={7}>
                   {search
                     ? 'Nenhum medicamento encontrado.'
                     : 'Nenhum medicamento cadastrado ainda.'}
@@ -78,8 +80,8 @@ function MedicineTable({
               </tr>
             ) : (
               visibleMedicines.map((medicine, index) => (
-                <tr key={medicine.id ?? index}>
-                  <td className="medicine-name">{medicine.nome}</td>
+                <tr key={medicine.id ?? index} className={ui.tableRow}>
+                  <td className={ui.cellHighlight}>{medicine.nome}</td>
                   <td>{medicine.principioAtivo}</td>
                   <td>
                     {Number(medicine.preco).toLocaleString('pt-BR', {
@@ -92,14 +94,11 @@ function MedicineTable({
                   <td>{medicine.centroOperacao || '—'}</td>
                   <td>
                     {medicine.id ? (
-                      <div className="row-actions">
-                        <button className="text-action" onClick={() => onEdit(medicine)}>
+                      <div className={ui.rowActions}>
+                        <button className={ui.textAction} onClick={() => onEdit(medicine)}>
                           Editar
                         </button>
-                        <button
-                          className="text-action text-danger"
-                          onClick={() => onDelete(medicine)}
-                        >
+                        <button className={ui.textActionDanger} onClick={() => onDelete(medicine)}>
                           Excluir
                         </button>
                       </div>
@@ -113,7 +112,7 @@ function MedicineTable({
           </tbody>
         </table>
       </div>
-      <p className="table-footer">
+      <p className={ui.tableFooter}>
         Exibindo {visibleMedicines.length} de {medicines.length} medicamentos
       </p>
     </section>

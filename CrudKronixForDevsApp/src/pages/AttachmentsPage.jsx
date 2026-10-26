@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Upload } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { createAnexo, deleteAnexo, getAnexoById, getAnexos } from '../services/api';
+import * as ui from '../styles/ui';
 import { getErrorMessage } from '../utils/errors';
 import { formatDate } from '../utils/formatDate';
 
@@ -126,24 +127,31 @@ function AttachmentsPage({ token }) {
         title="Anexos"
         description="Organize os arquivos associados ao catálogo."
       />
-      <section className="card table-card">
-        <div className="section-heading table-heading">
+      <section className={`${ui.card} pb-3.5!`}>
+        <div className={`${ui.sectionHeading} max-md:flex-col`}>
           <div>
-            <h2>Arquivos anexados</h2>
-            <p>Arquivos armazenados pela API.</p>
+            <h2 className={ui.sectionTitle}>Arquivos anexados</h2>
+            <p className={ui.sectionDescription}>Arquivos armazenados pela API.</p>
           </div>
-          <label className="button button-primary upload-button">
+          {/* O input de arquivo fica invisível sobre o botão para receber o clique. */}
+          <label className={`${ui.buttonPrimary} relative overflow-hidden max-md:self-stretch`}>
             <Upload size={18} aria-hidden="true" />
             {uploading ? 'Enviando...' : 'Fazer upload'}
-            <input type="file" multiple disabled={uploading} onChange={uploadFiles} />
+            <input
+              type="file"
+              multiple
+              disabled={uploading}
+              onChange={uploadFiles}
+              className="absolute inset-0 cursor-pointer opacity-0"
+            />
           </label>
         </div>
-        {error && <p className="message message-error">{error}</p>}
-        {notice && <p className="message message-success">{notice}</p>}
-        <div className="table-wrap">
-          <table>
+        {error && <p className={ui.messageError}>{error}</p>}
+        {notice && <p className={ui.messageSuccess}>{notice}</p>}
+        <div className={ui.tableWrap}>
+          <table className={ui.table}>
             <thead>
-              <tr>
+              <tr className={ui.tableHeadRow}>
                 <th>Arquivo</th>
                 <th>Tamanho</th>
                 <th>Adicionado em</th>
@@ -152,21 +160,21 @@ function AttachmentsPage({ token }) {
             </thead>
             <tbody>
               {loading ? (
-                <tr>
-                  <td className="empty-state" colSpan={4}>
+                <tr className={ui.tableRow}>
+                  <td className={ui.emptyState} colSpan={4}>
                     Carregando anexos...
                   </td>
                 </tr>
               ) : attachments.length === 0 ? (
-                <tr>
-                  <td className="empty-state" colSpan={4}>
+                <tr className={ui.tableRow}>
+                  <td className={ui.emptyState} colSpan={4}>
                     Nenhum anexo cadastrado ainda.
                   </td>
                 </tr>
               ) : (
                 attachments.map((attachment) => (
-                  <tr key={attachment.id}>
-                    <td className="medicine-name">
+                  <tr key={attachment.id} className={ui.tableRow}>
+                    <td className={ui.cellHighlight}>
                       {attachment.fileName || attachment.name || 'Arquivo sem nome'}
                     </td>
                     <td>
@@ -179,12 +187,15 @@ function AttachmentsPage({ token }) {
                       )}
                     </td>
                     <td>
-                      <div className="row-actions">
-                        <button className="text-action" onClick={() => viewAttachment(attachment)}>
+                      <div className={ui.rowActions}>
+                        <button
+                          className={ui.textAction}
+                          onClick={() => viewAttachment(attachment)}
+                        >
                           Detalhes
                         </button>
                         <button
-                          className="text-action text-danger"
+                          className={ui.textActionDanger}
                           onClick={() => removeAttachment(attachment)}
                         >
                           Excluir
@@ -197,7 +208,7 @@ function AttachmentsPage({ token }) {
             </tbody>
           </table>
         </div>
-        <p className="local-note">
+        <p className="mt-3 text-[11px] text-slate-400">
           O envio é feito em multipart/form-data. Cada arquivo é enviado individualmente para a API.
         </p>
       </section>

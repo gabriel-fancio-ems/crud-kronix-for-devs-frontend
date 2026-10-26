@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import * as ui from '../styles/ui';
 import { formatDate } from '../utils/formatDate';
 import { getOperationCenterStatusLabel } from '../utils/operationCenterStatus';
 
@@ -7,6 +8,11 @@ const columns = [
   ['status', 'Status'],
   ['createdAt', 'Cadastrado em'],
 ];
+
+const statusBadge =
+  'inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold';
+const statusActive = `${statusBadge} bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300`;
+const statusInactive = `${statusBadge} bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400`;
 
 // Apresenta a lista recebida da página. Busca, ordenação e ações são delegadas
 // ao componente pai para manter a tabela focada somente na apresentação.
@@ -23,15 +29,16 @@ function OperationCenterTable({
   onDelete,
 }) {
   return (
-    <section className="card table-card">
-      <div className="section-heading table-heading">
+    <section className={`${ui.card} pb-3.5!`}>
+      <div className={`${ui.sectionHeading} max-md:flex-col`}>
         <div>
-          <h2>Centros de operação cadastrados</h2>
-          <p>Consulte, ordene ou atualize os registros.</p>
+          <h2 className={ui.sectionTitle}>Centros de operação cadastrados</h2>
+          <p className={ui.sectionDescription}>Consulte, ordene ou atualize os registros.</p>
         </div>
-        <label className="search-field">
+        <label className={ui.searchField}>
           <Search size={18} aria-hidden="true" />
           <input
+            className={ui.searchInput}
             value={search}
             onChange={(event) => onSearch(event.target.value)}
             placeholder="Buscar centro de operação"
@@ -39,15 +46,15 @@ function OperationCenterTable({
           />
         </label>
       </div>
-      {error && !loading && <p className="message message-error">{error}</p>}
-      <div className="table-wrap">
-        <table>
+      {error && !loading && <p className={ui.messageError}>{error}</p>}
+      <div className={ui.tableWrap}>
+        <table className={ui.table}>
           <thead>
-            <tr>
+            <tr className={ui.tableHeadRow}>
               {columns.map(([key, label]) => (
                 <th key={key}>
                   <button
-                    className="sort-button"
+                    className={ui.sortButton}
                     onClick={() => onSort(key)}
                     aria-label={`Ordenar por ${label}`}
                   >
@@ -61,14 +68,14 @@ function OperationCenterTable({
           </thead>
           <tbody>
             {loading ? (
-              <tr>
-                <td className="empty-state" colSpan={4}>
+              <tr className={ui.tableRow}>
+                <td className={ui.emptyState} colSpan={4}>
                   Carregando centros de operação...
                 </td>
               </tr>
             ) : visibleOperationCenters.length === 0 ? (
-              <tr>
-                <td className="empty-state" colSpan={4}>
+              <tr className={ui.tableRow}>
+                <td className={ui.emptyState} colSpan={4}>
                   {search
                     ? 'Nenhum centro de operação encontrado.'
                     : 'Nenhum centro de operação cadastrado ainda.'}
@@ -76,11 +83,13 @@ function OperationCenterTable({
               </tr>
             ) : (
               visibleOperationCenters.map((operationCenter, index) => (
-                <tr key={operationCenter.id ?? index}>
-                  <td className="medicine-name">{operationCenter.descricao}</td>
+                <tr key={operationCenter.id ?? index} className={ui.tableRow}>
+                  <td className={ui.cellHighlight}>{operationCenter.descricao}</td>
                   <td>
                     <span
-                      className={`status-badge ${operationCenter.status === 'Active' ? 'status-active' : 'status-inactive'}`}
+                      className={
+                        operationCenter.status === 'Active' ? statusActive : statusInactive
+                      }
                     >
                       {getOperationCenterStatusLabel(operationCenter.status)}
                     </span>
@@ -88,12 +97,12 @@ function OperationCenterTable({
                   <td>{formatDate(operationCenter.createdAt)}</td>
                   <td>
                     {operationCenter.id ? (
-                      <div className="row-actions">
-                        <button className="text-action" onClick={() => onEdit(operationCenter)}>
+                      <div className={ui.rowActions}>
+                        <button className={ui.textAction} onClick={() => onEdit(operationCenter)}>
                           Editar
                         </button>
                         <button
-                          className="text-action text-danger"
+                          className={ui.textActionDanger}
                           onClick={() => onDelete(operationCenter)}
                         >
                           Excluir
@@ -109,7 +118,7 @@ function OperationCenterTable({
           </tbody>
         </table>
       </div>
-      <p className="table-footer">
+      <p className={ui.tableFooter}>
         Exibindo {visibleOperationCenters.length} de {operationCenters.length} centros de operação
       </p>
     </section>
