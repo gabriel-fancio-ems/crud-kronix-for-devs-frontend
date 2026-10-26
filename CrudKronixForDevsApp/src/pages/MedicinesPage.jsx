@@ -9,6 +9,7 @@ import {
   getMedicamentos,
   updateMedicamento,
 } from '../services/api';
+import * as ui from '../styles/ui';
 import { getErrorMessage } from '../utils/errors';
 
 const emptyMedicine = {
@@ -239,7 +240,7 @@ function MedicinesPage({ token }) {
         eyebrow="CATÁLOGO"
         title="Medicamentos"
         description="Cadastre e gerencie os medicamentos disponíveis."
-        trailing={<span className="count-badge">{medicines.length} itens</span>}
+        trailing={<span className={ui.countBadge}>{medicines.length} itens</span>}
       />
       <MedicineForm
         form={form}
