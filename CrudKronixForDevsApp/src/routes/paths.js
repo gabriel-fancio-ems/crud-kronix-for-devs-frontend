@@ -6,6 +6,7 @@ export const ROUTES = {
   OPERATION_CENTERS: '/centros-operacao',
   ATTACHMENTS: '/anexos',
   FILE_GENERATION: '/arquivos',
+  OPERATIONS: '/operacoes'
 };
 
 // Tela exibida logo após o login e usada como destino padrão dos redirecionamentos.

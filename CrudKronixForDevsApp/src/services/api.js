@@ -126,6 +126,63 @@ export async function deleteCentroOperacao(id, token) {
   return data;
 }
 
+function mapOperationResponse(operation) {
+  return {
+    id: operation.id ?? operation.Id,
+    productionOrderId: operation.productionOrderId ?? operation.ProductionOrderId ?? '',
+    operation: operation.operation ?? operation.Operation ?? '',
+    workCenterId: operation.workCenterId ?? operation.WorkCenterId ?? '',
+    status: operation.status ?? operation.Status ?? null,
+    createdAt: operation.createdAt ?? operation.CreatedAt ?? '',
+  };
+}
+
+function mapOperationRequest(operation) {
+  return {
+    productionOrderId: operation.productionOrderId,
+    operation: operation.operation,
+    workCenterId: operation.workCenterId,
+    status: operation.status,
+  };
+}
+
+// O status é enviado como número, conforme a serialização padrão do enum no backend.
+export async function getOperacoes(token, operation = '') {
+  const { data } = await api.get('/operation', {
+    ...withAuthorization(token),
+    params: operation ? { operation } : undefined,
+  });
+  return Array.isArray(data) ? data.map(mapOperationResponse) : data;
+}
+
+export async function getOperacaoById(id, token) {
+  const { data } = await api.get(`/operation/${id}`, withAuthorization(token));
+  return mapOperationResponse(data);
+}
+
+export async function createOperacao(operation, token) {
+  const { data } = await api.post(
+    '/operation',
+    mapOperationRequest(operation),
+    withAuthorization(token)
+  );
+  return data;
+}
+
+export async function updateOperacao(id, operation, token) {
+  const { data } = await api.put(
+    `/operation/${id}`,
+    mapOperationRequest(operation),
+    withAuthorization(token)
+  );
+  return data;
+}
+
+export async function deleteOperacao(id, token) {
+  const { data } = await api.delete(`/operation/${id}`, withAuthorization(token));
+  return data;
+}
+
 // Envia o arquivo binário no formato multipart/form-data. O navegador e Axios
 // adicionam o boundary do multipart automaticamente. O campo "arquivo" deve
 // corresponder ao parâmetro IFormFile recebido pelo endpoint do backend.

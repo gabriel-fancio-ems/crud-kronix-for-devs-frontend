@@ -98,6 +98,7 @@ volta para o login. Após o login, a tela inicial é a de Medicamentos.
 | `/login`            | Login               | Público     |
 | `/medicamentos`     | Medicamentos        | Autenticado |
 | `/centros-operacao` | Centros de operação | Autenticado |
+| `/operacoes`        | Operações           | Autenticado |
 | `/anexos`           | Anexos              | Autenticado |
 | `/arquivos`         | Geração de arquivos | Autenticado |
 
@@ -138,6 +139,8 @@ npm run preview
   com vínculo a um centro de operação.
 - Consulta, cadastro, edição, exclusão, busca e ordenação de centros de
   operação, com status Ativo/Inativo.
+- Consulta, cadastro, edição, exclusão, busca e ordenação de operações pela
+  API autenticada.
 - Envio, consulta e exclusão de anexos.
 - Tema claro (clean) e escuro (dark), alternado pelo botão no menu lateral. Na
   primeira visita, segue a preferência do sistema operacional; depois, a
@@ -162,6 +165,24 @@ npm run preview
   componentes.
 - `src/utils/`: formatação de datas, validade do token, status dos centros de
   operação e tratamento de erros.
+
+### API de operações
+
+| Método | Endpoint          | Uso                 |
+| ------ | ----------------- | ------------------- |
+| `GET`  | `/api/operation`     | Listar operações; aceita filtro opcional `?operation=` |
+| `GET`  | `/api/operation/{id}` | Consultar operação por GUID |
+| `POST` | `/api/operation`     | Criar operação |
+| `PUT`  | `/api/operation/{id}` | Atualizar operação |
+| `DELETE` | `/api/operation/{id}` | Excluir operação |
+
+As chamadas enviam o cabeçalho `Authorization` da sessão. Os corpos de criação
+e atualização usam `productionOrderId` (GUID), `operation` (texto),
+`workCenterId` (GUID) e `status` (enum numérico: `Pending = 1`,
+`InProgress = 2`, `Completed = 3`). A API retorna esses campos junto de `id`
+e `createdAt`; a tela permite informar os GUIDs diretamente porque este
+contrato não inclui endpoints de consulta para ordens de produção ou centros
+de trabalho.
 
 ## Estilização
 
