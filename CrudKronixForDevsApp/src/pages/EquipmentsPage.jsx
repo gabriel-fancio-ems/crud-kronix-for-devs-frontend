@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import EquipmentForm from '../components/EquipmentForm';
 import EquipmentTable from '../components/EquipmentTable';
 import PageHeader from '../components/PageHeader';
-import { createEquipamento, getEquipamentos } from '../services/api';
+import { createEquipamento, getEquipamentos, updateEquipamento } from '../services/api';
 import * as ui from '../styles/ui';
 import { getEquipmentStatusLabel } from '../utils/equipmentStatus';
 import { getErrorMessage } from '../utils/errors';
@@ -24,11 +24,12 @@ async function requestEquipments(token) {
   return result;
 }
 
-// Controla a tela de equipamentos: dados da API, formulário de cadastro,
-// filtro e ordenação da lista.
+// Controla a tela de equipamentos: dados da API, formulário, filtro,
+// ordenação e operações de criação e atualização.
 function EquipmentsPage({ token }) {
   const [equipments, setEquipments] = useState([]);
   const [form, setForm] = useState(emptyEquipment);
+  const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState({ key: 'codigo', direction: 'asc' });
   const [loading, setLoading] = useState(true);
@@ -111,8 +112,14 @@ function EquipmentsPage({ token }) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   }
 
-  // Envia o cadastro. A API recusa (409) equipamentos duplicados; a mensagem
-  // retornada é exibida no formulário.
+  // Limpa os valores do formulário e encerra o modo de edição.
+  function resetForm() {
+    setForm(emptyEquipment);
+    setEditingId(null);
+  }
+
+  // Decide entre criar e atualizar conforme exista um ID em edição. A API
+  // recusa (409) equipamentos duplicados; a mensagem retornada é exibida.
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
@@ -125,15 +132,33 @@ function EquipmentsPage({ token }) {
     };
 
     try {
-      await createEquipamento(payload, token);
-      setNotice('Equipamento cadastrado com sucesso.');
-      setForm(emptyEquipment);
+      if (editingId) {
+        await updateEquipamento(editingId, payload, token);
+        setNotice('Equipamento atualizado com sucesso.');
+      } else {
+        await createEquipamento(payload, token);
+        setNotice('Equipamento cadastrado com sucesso.');
+      }
+      resetForm();
       await loadEquipments(true);
     } catch (saveError) {
       setError(getErrorMessage(saveError));
     } finally {
       setSaving(false);
     }
+  }
+
+  // Copia os valores do equipamento selecionado para o formulário, ativa o
+  // modo de edição e desloca a página até o formulário.
+  function startEditing(equipment) {
+    setForm({
+      codigo: equipment.codigo ?? '',
+      descricao: equipment.descricao ?? '',
+      status: equipment.status || 'Active',
+    });
+    setEditingId(equipment.id);
+    setNotice('');
+    document.querySelector('.form-card')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   return (
@@ -146,11 +171,13 @@ function EquipmentsPage({ token }) {
       />
       <EquipmentForm
         form={form}
+        editing={Boolean(editingId)}
         saving={saving}
         error={error}
         notice={notice}
         onFieldChange={updateField}
         onSubmit={handleSubmit}
+        onCancel={resetForm}
       />
       <EquipmentTable
         equipments={equipments}
@@ -161,6 +188,7 @@ function EquipmentsPage({ token }) {
         sort={sort}
         onSearch={setSearch}
         onSort={toggleSort}
+        onEdit={startEditing}
       />
     </>
   );

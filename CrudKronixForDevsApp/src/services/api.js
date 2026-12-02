@@ -161,6 +161,15 @@ export async function getEquipamentos(token) {
   return Array.isArray(data) ? data.map(mapEquipmentResponse) : data;
 }
 
+export async function updateEquipamento(id, equipamento, token) {
+  const { data } = await api.put(
+    `/equipment/${id}`,
+    mapEquipmentRequest(equipamento),
+    withAuthorization(token)
+  );
+  return data;
+}
+
 function mapOperationResponse(operation) {
   return {
     id: operation.id ?? operation.Id,

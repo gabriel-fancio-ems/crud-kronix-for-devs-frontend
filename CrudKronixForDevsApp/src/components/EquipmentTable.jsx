@@ -15,8 +15,8 @@ const statusBadge =
 const statusActive = `${statusBadge} bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300`;
 const statusInactive = `${statusBadge} bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400`;
 
-// Apresenta a lista recebida da página. Busca e ordenação são delegadas ao
-// componente pai para manter a tabela focada somente na apresentação.
+// Apresenta a lista recebida da página. Busca, ordenação e ações são delegadas
+// ao componente pai para manter a tabela focada somente na apresentação.
 function EquipmentTable({
   equipments,
   visibleEquipments,
@@ -26,7 +26,10 @@ function EquipmentTable({
   sort,
   onSearch,
   onSort,
+  onEdit,
 }) {
+  const colSpan = columns.length + 1;
+
   return (
     <section className={`${ui.card} pb-3.5!`}>
       <div className={`${ui.sectionHeading} max-md:flex-col`}>
@@ -62,18 +65,19 @@ function EquipmentTable({
                   </button>
                 </th>
               ))}
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr className={ui.tableRow}>
-                <td className={ui.emptyState} colSpan={columns.length}>
+                <td className={ui.emptyState} colSpan={colSpan}>
                   Carregando equipamentos...
                 </td>
               </tr>
             ) : visibleEquipments.length === 0 ? (
               <tr className={ui.tableRow}>
-                <td className={ui.emptyState} colSpan={columns.length}>
+                <td className={ui.emptyState} colSpan={colSpan}>
                   {search
                     ? 'Nenhum equipamento encontrado.'
                     : 'Nenhum equipamento cadastrado ainda.'}
@@ -92,6 +96,17 @@ function EquipmentTable({
                     </span>
                   </td>
                   <td>{formatDate(equipment.createdAt)}</td>
+                  <td>
+                    {equipment.id ? (
+                      <div className={ui.rowActions}>
+                        <button className={ui.textAction} onClick={() => onEdit(equipment)}>
+                          Editar
+                        </button>
+                      </div>
+                    ) : (
+                      <span title="A API não retornou o identificador">Indisponível</span>
+                    )}
+                  </td>
                 </tr>
               ))
             )}

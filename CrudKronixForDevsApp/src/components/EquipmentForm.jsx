@@ -4,14 +4,30 @@ import { equipmentStatusOptions } from '../utils/equipmentStatus';
 
 // Formulário controlado: todos os valores vêm da página de Equipamentos e
 // cada alteração ou envio é comunicado de volta por callbacks.
-function EquipmentForm({ form, saving, error, notice, onFieldChange, onSubmit }) {
+function EquipmentForm({
+  form,
+  editing,
+  saving,
+  error,
+  notice,
+  onFieldChange,
+  onSubmit,
+  onCancel,
+}) {
   return (
-    <section className={ui.card}>
+    <section className={`${ui.card} form-card`}>
       <div className={ui.sectionHeading}>
         <div>
-          <h2 className={ui.sectionTitle}>Cadastrar equipamento</h2>
+          <h2 className={ui.sectionTitle}>
+            {editing ? 'Editar equipamento' : 'Cadastrar equipamento'}
+          </h2>
           <p className={ui.sectionDescription}>Preencha os dados do equipamento.</p>
         </div>
+        {editing && (
+          <button type="button" className={ui.buttonSecondary} onClick={onCancel}>
+            Cancelar edição
+          </button>
+        )}
       </div>
       <form onSubmit={onSubmit}>
         <div className={ui.formGrid}>
@@ -59,7 +75,7 @@ function EquipmentForm({ form, saving, error, notice, onFieldChange, onSubmit })
         <div className={ui.formActions}>
           <button className={ui.buttonPrimary} disabled={saving}>
             <Plus size={18} aria-hidden="true" />
-            {saving ? 'Salvando...' : 'Cadastrar equipamento'}
+            {saving ? 'Salvando...' : editing ? 'Salvar alterações' : 'Cadastrar equipamento'}
           </button>
         </div>
       </form>
