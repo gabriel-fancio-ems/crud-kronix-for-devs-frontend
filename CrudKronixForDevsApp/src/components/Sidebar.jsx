@@ -1,4 +1,4 @@
-import { Pill, Warehouse, NotepadTextIcon} from 'lucide-react';
+import { Pill, Warehouse, NotepadTextIcon, Wrench } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { ROUTES } from '../routes/paths';
 import ThemeToggle from './ThemeToggle';
@@ -7,6 +7,7 @@ const menuItems = [
   { to: ROUTES.MEDICINES, label: 'Medicamentos', icon: Pill },
   { to: ROUTES.OPERATION_CENTERS, label: 'Centros de operação', icon: Warehouse },
   { to: ROUTES.OPERATIONS, label: 'Operações', icon: NotepadTextIcon },
+  { to: ROUTES.EQUIPMENTS, label: 'Equipamentos', icon: Wrench },
 ];
 
 // Renderiza os links das telas e identifica automaticamente a rota ativa.

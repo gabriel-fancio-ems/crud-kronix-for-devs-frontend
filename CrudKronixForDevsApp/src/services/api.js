@@ -126,6 +126,24 @@ export async function deleteCentroOperacao(id, token) {
   return data;
 }
 
+// O status trafega como texto ("Active" ou "Inactive"), conforme o enum da API.
+function mapEquipmentRequest(equipamento) {
+  return {
+    code: equipamento.codigo,
+    description: equipamento.descricao,
+    status: equipamento.status,
+  };
+}
+
+export async function createEquipamento(equipamento, token) {
+  const { data } = await api.post(
+    '/equipment',
+    mapEquipmentRequest(equipamento),
+    withAuthorization(token)
+  );
+  return data;
+}
+
 function mapOperationResponse(operation) {
   return {
     id: operation.id ?? operation.Id,
