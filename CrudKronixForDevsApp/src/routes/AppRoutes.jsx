@@ -2,9 +2,11 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import LoginScreen from '../components/LoginScreen';
 import AuthenticatedLayout from '../layouts/AuthenticatedLayout';
 import AttachmentsPage from '../pages/AttachmentsPage';
+import EquipmentsPage from '../pages/EquipmentsPage';
 import FileGenerationPage from '../pages/FileGenerationPage';
 import MedicinesPage from '../pages/MedicinesPage';
 import OperationCentersPage from '../pages/OperationCentersPage';
+import OperationPage from '../pages/OperationPage';
 import { DEFAULT_PRIVATE_ROUTE, ROUTES } from './paths';
 import ProtectedRoute from './ProtectedRoute';
 import PublicRoute from './PublicRoute';
@@ -32,6 +34,8 @@ function AppRoutes({ session }) {
             path={ROUTES.OPERATION_CENTERS}
             element={<OperationCentersPage token={authToken} />}
           />
+          <Route path={ROUTES.OPERATIONS} element={<OperationPage token={authToken} />} />
+          <Route path={ROUTES.EQUIPMENTS} element={<EquipmentsPage token={authToken} />} />
           <Route path={ROUTES.ATTACHMENTS} element={<AttachmentsPage token={authToken} />} />
           <Route path={ROUTES.FILE_GENERATION} element={<FileGenerationPage />} />
           <Route path="*" element={<Navigate to={DEFAULT_PRIVATE_ROUTE} replace />} />
