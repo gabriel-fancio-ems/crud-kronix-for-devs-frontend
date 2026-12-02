@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import EquipmentForm from '../components/EquipmentForm';
 import EquipmentTable from '../components/EquipmentTable';
 import PageHeader from '../components/PageHeader';
-import { createEquipamento, getEquipamentos, updateEquipamento } from '../services/api';
+import {
+  createEquipamento,
+  deleteEquipamento,
+  getEquipamentos,
+  updateEquipamento,
+} from '../services/api';
 import * as ui from '../styles/ui';
 import { getEquipmentStatusLabel } from '../utils/equipmentStatus';
 import { getErrorMessage } from '../utils/errors';
@@ -161,6 +166,22 @@ function EquipmentsPage({ token }) {
     document.querySelector('.form-card')?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  // Solicita confirmação antes da exclusão. Se o equipamento excluído estava
+  // em edição, o formulário é limpo para não atualizar um registro inexistente.
+  async function handleDelete(equipment) {
+    if (!window.confirm(`Excluir o equipamento "${equipment.codigo}"?`)) return;
+    setError('');
+    setNotice('');
+    try {
+      await deleteEquipamento(equipment.id, token);
+      setNotice('Equipamento excluído com sucesso.');
+      if (editingId === equipment.id) resetForm();
+      await loadEquipments(true);
+    } catch (deleteError) {
+      setError(getErrorMessage(deleteError));
+    }
+  }
+
   return (
     <>
       <PageHeader
@@ -189,6 +210,7 @@ function EquipmentsPage({ token }) {
         onSearch={setSearch}
         onSort={toggleSort}
         onEdit={startEditing}
+        onDelete={handleDelete}
       />
     </>
   );

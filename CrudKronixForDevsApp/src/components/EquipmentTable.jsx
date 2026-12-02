@@ -27,6 +27,7 @@ function EquipmentTable({
   onSearch,
   onSort,
   onEdit,
+  onDelete,
 }) {
   const colSpan = columns.length + 1;
 
@@ -101,6 +102,12 @@ function EquipmentTable({
                       <div className={ui.rowActions}>
                         <button className={ui.textAction} onClick={() => onEdit(equipment)}>
                           Editar
+                        </button>
+                        <button
+                          className={ui.textActionDanger}
+                          onClick={() => onDelete(equipment)}
+                        >
+                          Excluir
                         </button>
                       </div>
                     ) : (

@@ -170,6 +170,11 @@ export async function updateEquipamento(id, equipamento, token) {
   return data;
 }
 
+export async function deleteEquipamento(id, token) {
+  const { data } = await api.delete(`/equipment/${id}`, withAuthorization(token));
+  return data;
+}
+
 function mapOperationResponse(operation) {
   return {
     id: operation.id ?? operation.Id,
